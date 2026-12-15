@@ -1,81 +1,79 @@
-# FairPersona – AI-Powered Verifiable Digital Identity  
+# FairPersona: skills you can prove
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Build](https://img.shields.io/badge/Build-Passing-brightgreen.svg)
-![Contributions](https://img.shields.io/badge/Contributions-Welcome-blue.svg)
-![Tech](https://img.shields.io/badge/AI-OpenAI%20GPT--4-orange.svg)
-![Web3](https://img.shields.io/badge/Web3-Polygon-purple.svg)
+FairPersona turns skill tests into a **Skill Passport**: take a timed test, pass it, and collect a stamp on a profile you can show to others. The longer-term aim is verifiable skill credentials that recruiters can check, instead of trusting a resume.
+
+This README describes what is in this repository today. The status table below separates what works, what is a demo, and what is planned.
 
 ---
 
-## 🚀 Overview  
-FairPersona is an **AI × Web3 platform** that replaces fake resumes with **verifiable skill identities**.  
-Users take **AI-driven adaptive skill tests**, mint **SoulBound NFTs** as proof of expertise, and grow RPG-style digital Personas with **reputation points and leaderboards** — creating a **trusted, global talent marketplace**.  
+## Status
+
+| Area | State | Notes |
+| --- | --- | --- |
+| Sign up and sign in (email and password) | Works | Firebase Authentication, profile stored in Firestore |
+| Firestore security rules | Works, tested | Owner-only profile reads; score, XP and certification fields can't be written from the browser |
+| Skill tests (14 skills) | Works | 8 multiple choice questions per skill, shuffled per attempt, scored in the browser |
+| Written, code and file questions | Practice only | Answers are saved but not scored yet |
+| Skill Passport and landing page | Works | New "passport and stamps" design |
+| Passing results | Self-check | Saved on the device, not verified. The answer key ships in the browser bundle, so scores can't be trusted as credentials yet |
+| Server-side grading | Planned | Needs Firebase Cloud Functions |
+| Public credential check page | Planned | Depends on server-side grading |
+| Wallet connect | Demo | MetaMask connection; targets Polygon Mumbai, which has been shut down |
+| NFT minting, IPFS | Not built | No smart contract or IPFS upload in this repo |
+| Personas, chat, leaderboard, community | Demo | Sample data in `src/utils/mockData.ts` |
 
 ---
 
-## 📂 Folder Structure  
+## Tech stack
 
-0001_FairPersona/
-│── frontend/ # Next.js, TailwindCSS, Framer Motion
-│── backend/ # Node.js + Express + PostgreSQL
-│── ai/ # OpenAI GPT-4 adaptive test generation
-│── blockchain/ # Solidity contracts (Polygon, SoulBound NFTs)
-│── storage/ # IPFS/Pinata integration for certificates
-│── docs/ # Documentation and pitch assets
+- **App:** React 18, TypeScript, Vite 5, Tailwind CSS 3, Framer Motion, React Three Fiber
+- **State:** zustand
+- **Auth and data:** Firebase Authentication and Cloud Firestore
+- **Wallet:** ethers v6 with MetaMask
+- **Tests:** Vitest, plus `@firebase/rules-unit-testing` on the Firestore emulator
 
----
+## Project layout
 
-## 🛠 Tech Stack  
+```
+src/
+  pages/        Landing, Passport (ProfilePage), skill tests, results and demo pages
+  components/   Navbar, layout, auth modal, wallet button, 3D scene
+  data/         Question bank for every skill
+  utils/        Test generation and grading, skills list, demo data
+  services/     Firebase auth and wallet helpers
+  store/        zustand store
+firestore.rules Database security rules
+tests/          Unit tests and Firestore rules tests
+```
 
-- **Frontend**: Next.js (React), TailwindCSS, Framer Motion  
-- **Backend**: Node.js (Express), PostgreSQL  
-- **AI Layer**: OpenAI GPT-4 / fine-tuned LLMs for adaptive test generation & evaluation  
-- **Web3**: Solidity smart contracts, Polygon (SoulBound NFTs), Ethers.js, MetaMask  
-- **Storage**: IPFS via Pinata  
-- **Auth**: Hybrid Email/Password + Web3 wallet login  
+## Getting started
 
----
-
-## ⚙️ Getting Started  
-
-
-# Clone the repository
+```bash
 git clone https://github.com/simply-anhadh/fairpersona.git
 cd fairpersona
-
-# Install dependencies
 npm install
-
-# Configure environment
-# Add Firebase credentials
-# Add OpenAI API Key
-# Add Pinata IPFS credentials
-# Add deployed contract address (Polygon)
-
-# Run development server
+cp .env.example .env   # then fill in your Firebase web app settings
 npm run dev
+```
 
-# Build for production
-npm run build
-🌍 Impact & Use Cases
-Students/Freelancers → Build portable, verifiable resumes
+Only Firebase web settings belong in `.env`. Vite copies every `VITE_` variable into the public JavaScript bundle, so never put API keys for OpenAI, Pinata or any other paid service there.
 
-Employers/Recruiters → Instant skill verification saves time & cost
+## Checks
 
-Universities/Bootcamps → Issue AI-tested on-chain skill certificates
+```bash
+npm run typecheck    # TypeScript
+npm run lint         # ESLint
+npm test             # unit tests
+npm run test:rules   # Firestore rules tests (needs Java for the emulator)
+npm run build        # production build
+```
 
-DAOs/Communities → Transparent and fair contributor evaluation
+## Roadmap
 
-🗺 Roadmap
- Mobile App Release (Expo)
+- Grade tests on a server so passing results become verified stamps
+- Public page where anyone can check a credential
+- Score written and code answers against a rubric
+- Recruiter view
+- Mobile app, proctoring and more languages
 
- Advanced Proctoring (AI-based cheating detection)
-
- Multi-language Support
-
- API for Third-party Integrations
-
- Gamification (XP, Levels, Badges)
-
-🔥 Built with ❤️ by the FairPersona Team for the OpenXAI Global AI Accelerator
+Built for the OpenXAI Global AI Accelerator.
