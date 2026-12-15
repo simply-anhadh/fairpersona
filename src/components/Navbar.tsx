@@ -24,7 +24,7 @@ export function Navbar({ currentPage = 'home', onNavigate }: NavbarProps) {
     { id: 'characterverse', label: 'Characterverse' },
     { id: 'chat', label: 'AI Chat' },
     { id: 'skills', label: 'Skill Testing' },
-    { id: 'profile', label: 'Profile' },
+    { id: 'profile', label: 'Passport' },
     { id: 'leaderboard', label: 'Leaderboard' },
     { id: 'mint', label: 'Mint Avatar' },
     { id: 'community', label: 'Community' },
@@ -64,7 +64,7 @@ export function Navbar({ currentPage = 'home', onNavigate }: NavbarProps) {
           'fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-colors duration-300',
           darkMode 
             ? 'bg-gray-900/80 border-gray-700 text-white' 
-            : 'bg-white/80 border-gray-200 text-gray-900'
+            : 'bg-paper/90 border-line text-ink'
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -75,10 +75,11 @@ export function Navbar({ currentPage = 'home', onNavigate }: NavbarProps) {
               className="flex items-center space-x-2 cursor-pointer"
               onClick={() => handleNavigation('home')}
             >
-              <div className="w-8 h-8 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">FP</span>
-              </div>
-              <span className="font-bold text-xl">FairPersona</span>
+              <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true">
+                <rect x="1" y="1" width="28" height="28" rx="9" fill="#FF5B2E" stroke="#14161F" strokeWidth="1.5" />
+                <path d="M9 15.5l4 4 8-9" fill="none" stroke="#14161F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="font-display font-bold text-xl tracking-tight">FairPersona</span>
             </motion.div>
 
             {/* Desktop Navigation */}
@@ -92,10 +93,10 @@ export function Navbar({ currentPage = 'home', onNavigate }: NavbarProps) {
                   className={clsx(
                     'px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200',
                     currentPage === item.id
-                      ? 'bg-indigo-500 text-white'
+                      ? 'bg-ink text-ink-on'
                       : darkMode
                       ? 'text-gray-300 hover:text-white hover:bg-gray-700'
-                      : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'
+                      : 'text-ink-muted hover:text-ink hover:bg-white'
                   )}
                 >
                   {item.label}
@@ -131,7 +132,7 @@ export function Navbar({ currentPage = 'home', onNavigate }: NavbarProps) {
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       onClick={() => handleNavigation('profile')}
-                      className="flex items-center space-x-2 p-2 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 text-white"
+                      className="flex items-center space-x-2 py-1.5 pl-1.5 pr-3 rounded-full border-[1.5px] border-ink bg-white text-ink"
                     >
                       <img
                         src={user.avatar}
@@ -174,7 +175,7 @@ export function Navbar({ currentPage = 'home', onNavigate }: NavbarProps) {
                   </button>
                   <button
                     onClick={() => openAuthModal('signup')}
-                    className="px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white rounded-lg font-medium transition-all duration-200"
+                    className="px-4 py-2 bg-signal text-ink border-[1.5px] border-ink shadow-hard-sm rounded-full font-semibold transition-transform duration-200 hover:-translate-y-0.5"
                   >
                     Sign Up
                   </button>
@@ -207,10 +208,10 @@ export function Navbar({ currentPage = 'home', onNavigate }: NavbarProps) {
                     className={clsx(
                       'block w-full text-left px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200',
                       currentPage === item.id
-                        ? 'bg-indigo-500 text-white'
+                        ? 'bg-ink text-ink-on'
                         : darkMode
                         ? 'text-gray-300 hover:text-white hover:bg-gray-700'
-                        : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'
+                        : 'text-ink-muted hover:text-ink hover:bg-white'
                     )}
                   >
                     {item.label}

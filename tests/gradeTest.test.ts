@@ -36,7 +36,14 @@ describe('gradeTest (multiple choice)', () => {
     expect(r.feedback).toHaveLength(2);
   });
 
-  it('fails below the 70 point pass mark', () => {
+  it("uses the skill's own pass mark when given", () => {
+    const qs = [mcq('1', 0), mcq('2', 0), mcq('3', 0), mcq('4', 0)];
+    // 75 points scored
+    expect(gradeTest(qs, [0, 0, 0, 1], 75).passed).toBe(true);
+    expect(gradeTest(qs, [0, 0, 0, 1], 80).passed).toBe(false);
+  });
+
+  it('fails below the default 70 point pass mark', () => {
     const qs = [mcq('1', 0), mcq('2', 0), mcq('3', 0), mcq('4', 0)];
     expect(gradeTest(qs, [0, 0, 1, 1]).passed).toBe(false);
     expect(gradeTest(qs, [0, 0, 0, 1]).passed).toBe(true);

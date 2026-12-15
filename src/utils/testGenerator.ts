@@ -185,7 +185,9 @@ export const generateSkillTest = (skill: Skill): TestQuestion[] => {
   }));
 };
 
-export const gradeTest = (questions: TestQuestion[], answers: Array<TestAnswer['answer'] | undefined>): TestGradeResult => {
+export const gradeTest = (questions: TestQuestion[], answers: Array<TestAnswer['answer'] | undefined>,
+  passThreshold = 70
+): TestGradeResult => {
   let earnedPoints = 0;
   const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
   const feedback: string[] = [];
@@ -236,7 +238,7 @@ export const gradeTest = (questions: TestQuestion[], answers: Array<TestAnswer['
   });
   
   const score = Math.round((earnedPoints / totalPoints) * 100);
-  const passed = score >= 70; // Default pass threshold
+  const passed = score >= passThreshold;
   
   return {
     score,

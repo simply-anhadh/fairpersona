@@ -103,7 +103,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
 
     try {
       // Grade the test
-      const result = gradeTest(currentTest.questions, answers.map(a => a?.answer));
+      const result = gradeTest(currentTest.questions, answers.map(a => a?.answer), skill.passThreshold);
       
       // Update test status
       const completedTest: SkillTest = {

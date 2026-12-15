@@ -113,7 +113,7 @@ function App() {
       case 'chat':
         return <ChatPage />;
       case 'profile':
-        return <ProfilePage />;
+        return <ProfilePage onNavigate={handleNavigate} />;
       case 'leaderboard':
         return <LeaderboardPage />;
       case 'mint':
@@ -163,7 +163,7 @@ function App() {
                     { id: 'characterverse', label: 'Characterverse' },
                     { id: 'chat', label: 'AI Chat' },
                     { id: 'skills', label: 'Skill Testing' },
-                    { id: 'profile', label: 'Profile' },
+                    { id: 'profile', label: 'Passport' },
                     { id: 'leaderboard', label: 'Leaderboard' },
                     { id: 'mint', label: 'Mint Avatar' },
                     { id: 'community', label: 'Community' },
@@ -176,8 +176,8 @@ function App() {
                       onClick={() => handleNavigate(item.id)}
                       className={`px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
                         currentPage === item.id
-                          ? 'bg-indigo-500 text-white'
-                          : 'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
+                          ? 'bg-ink text-ink-on'
+                          : 'text-ink-muted dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
                       }`}
                     >
                       {item.label}
