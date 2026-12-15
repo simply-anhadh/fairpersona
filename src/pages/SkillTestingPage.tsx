@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Brain, Clock, Award, Filter, Search, Play, CheckCircle, XCircle } from 'lucide-react';
+import { Brain, Clock, Award,  Search, Play, CheckCircle } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { availableSkills, skillCategories, getDifficultyColor } from '../utils/skillsData';
 import { Skill } from '../types';
@@ -81,7 +81,7 @@ export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
             { label: 'Your Certifications', value: userCertifications.length, icon: '🏆' },
             { label: 'Pass Rate', value: '73%', icon: '📊' },
             { label: 'Avg. Test Time', value: '22 min', icon: '⏱️' },
-          ].map((stat, index) => (
+          ].map((stat) => (
             <div
               key={stat.label}
               className={clsx(

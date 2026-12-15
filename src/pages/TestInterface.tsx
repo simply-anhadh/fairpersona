@@ -1,16 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, AlertCircle, CheckCircle, XCircle, Camera, Mic, Upload, Code, FileText } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { Clock,  CheckCircle,  Camera,  Upload, Code } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { generateSkillTest, gradeTest } from '../utils/testGenerator';
 import { availableSkills } from '../utils/skillsData';
-import { TestQuestion, SkillTest, TestAnswer } from '../types';
+import { TestQuestion, SkillTest, TestAnswer, TestCompletion } from '../types';
 import Webcam from 'react-webcam';
 import clsx from 'clsx';
 
 interface TestInterfaceProps {
   skillId: string;
-  onComplete: (result: any) => void;
+  onComplete: (result: TestCompletion) => void;
   onExit: () => void;
 }
 
@@ -21,10 +21,10 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
   const [answers, setAnswers] = useState<TestAnswer[]>([]);
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showProctoring, setShowProctoring] = useState(false);
   const [proctoringEnabled, setProctoringEnabled] = useState(false);
   const webcamRef = useRef<Webcam>(null);
   const timerRef = useRef<NodeJS.Timeout>();
+  const submitRef = useRef<() => void>(() => {});
 
   const skill = availableSkills.find(s => s.id === skillId);
 
@@ -32,7 +32,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
     if (!skill || !user) return;
 
     // Generate test
-    const questions = generateSkillTest(skill, user.id);
+    const questions = generateSkillTest(skill);
     const test: SkillTest = {
       id: `test_${Date.now()}`,
       skillId: skill.id,
@@ -53,7 +53,8 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
     timerRef.current = setInterval(() => {
       setTimeRemaining(prev => {
         if (prev <= 1) {
-          handleSubmitTest();
+          // Use the latest submit handler; the one captured here would see no test yet
+          submitRef.current();
           return 0;
         }
         return prev - 1;
@@ -65,7 +66,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
         clearInterval(timerRef.current);
       }
     };
-  }, [skill, user]);
+  }, [skill, user, setActiveTest]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -73,7 +74,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const handleAnswerChange = (answer: any) => {
+  const handleAnswerChange = (answer: TestAnswer['answer']) => {
     const newAnswers = [...answers];
     newAnswers[currentQuestionIndex] = {
       questionId: currentTest!.questions[currentQuestionIndex].id,
@@ -96,7 +97,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
   };
 
   const handleSubmitTest = async () => {
-    if (!currentTest || isSubmitting) return;
+    if (!currentTest || !skill || isSubmitting) return;
 
     setIsSubmitting(true);
 
@@ -128,6 +129,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
       setIsSubmitting(false);
     }
   };
+  submitRef.current = handleSubmitTest;
 
   const renderQuestion = (question: TestQuestion) => {
     const currentAnswer = answers[currentQuestionIndex]?.answer;
@@ -183,7 +185,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
               {question.question}
             </h3>
             <textarea
-              value={currentAnswer || ''}
+              value={typeof currentAnswer === 'string' ? currentAnswer : ''}
               onChange={(e) => handleAnswerChange(e.target.value)}
               placeholder="Type your answer here..."
               rows={6}
@@ -212,7 +214,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
                 darkMode ? 'text-gray-400' : 'text-gray-500'
               )} />
               <textarea
-                value={currentAnswer || ''}
+                value={typeof currentAnswer === 'string' ? currentAnswer : ''}
                 onChange={(e) => handleAnswerChange(e.target.value)}
                 placeholder="Write your code here..."
                 rows={10}
@@ -258,7 +260,10 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
               </p>
               <input
                 type="file"
-                onChange={(e) => handleAnswerChange(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleAnswerChange(file);
+                }}
                 className="hidden"
                 id={`file-${question.id}`}
               />

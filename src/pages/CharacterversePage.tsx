@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Filter, Grid, List } from 'lucide-react';
+import { Search,  Grid, List } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { PersonaCard } from '../components/PersonaCard';
 import { PersonaModal } from '../components/PersonaModal';
-import { AIPersona } from '../types';
+import {  } from '../types';
 import clsx from 'clsx';
 
 export function CharacterversePage() {
@@ -101,7 +101,7 @@ export function CharacterversePage() {
             <div className="flex space-x-4">
               <select
                 value={filterType}
-                onChange={(e) => setFilterType(e.target.value as any)}
+                onChange={(e) => setFilterType(e.target.value as typeof filterType)}
                 className={clsx(
                   'px-4 py-3 rounded-lg border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500',
                   darkMode
@@ -119,7 +119,7 @@ export function CharacterversePage() {
 
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                 className={clsx(
                   'px-4 py-3 rounded-lg border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500',
                   darkMode

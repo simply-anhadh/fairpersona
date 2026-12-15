@@ -1,6 +1,5 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import { User, Award, Zap, Calendar, TrendingUp, Shield } from 'lucide-react';
+import { User, Award,   TrendingUp, Shield } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import clsx from 'clsx';
 

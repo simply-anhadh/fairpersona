@@ -1,6 +1,5 @@
-import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Star, MessageCircle, Award, Calendar, Users } from 'lucide-react';
+import { X, Star, MessageCircle, Award, Calendar } from 'lucide-react';
 import { AIPersona } from '../types';
 import { useStore } from '../store/useStore';
 import clsx from 'clsx';

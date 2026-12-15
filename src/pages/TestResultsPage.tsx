@@ -1,21 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, XCircle, Award, RefreshCw, Home, Share2, Download } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { SkillTest } from '../types';
+import { TestCompletion } from '../types';
 import clsx from 'clsx';
 
 interface TestResultsPageProps {
-  testResult: {
-    test: SkillTest;
-    result: {
-      score: number;
-      totalPoints: number;
-      passed: boolean;
-      feedback: string[];
-    };
-    skill: any;
-  };
+  testResult: TestCompletion;
   onRetake: () => void;
   onHome: () => void;
 }
@@ -42,6 +33,7 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
         id: `cert_${Date.now()}`,
         userId: test.userId,
         skillId: skill.id,
+        skillName: skill.name,
         testId: test.id,
         score,
         certifiedAt: new Date().toISOString(),
@@ -63,13 +55,6 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
     if (score >= 80) return 'text-blue-500';
     if (score >= 70) return 'text-yellow-500';
     return 'text-red-500';
-  };
-
-  const getScoreGradient = (score: number) => {
-    if (score >= 90) return 'from-green-500 to-green-600';
-    if (score >= 80) return 'from-blue-500 to-blue-600';
-    if (score >= 70) return 'from-yellow-500 to-yellow-600';
-    return 'from-red-500 to-red-600';
   };
 
   return (

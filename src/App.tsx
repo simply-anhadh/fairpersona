@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import { Layout } from './components/Layout';
@@ -13,6 +13,7 @@ import { SkillTestingPage } from './pages/SkillTestingPage';
 import { TestInterface } from './pages/TestInterface';
 import { TestResultsPage } from './pages/TestResultsPage';
 import { AdminPanel } from './pages/AdminPanel';
+import type { TestCompletion } from './types';
 import { useStore } from './store/useStore';
 import { AuthService } from './services/authService';
 import { mockPersonas, generateAdditionalPersonas, mockLeaderboard, mockProposals } from './utils/mockData';
@@ -22,7 +23,7 @@ type Page = 'home' | 'characterverse' | 'chat' | 'profile' | 'leaderboard' | 'mi
 function App() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [testSkillId, setTestSkillId] = useState<string | null>(null);
-  const [testResult, setTestResult] = useState<any>(null);
+  const [testResult, setTestResult] = useState<TestCompletion | null>(null);
   const { 
     setPersonas, 
     setLeaderboard, 
@@ -76,7 +77,7 @@ function App() {
     };
   }, [setPersonas, setLeaderboard, setProposals, setUser, setIsAuthenticated]);
 
-  const handleTestComplete = (result: any) => {
+  const handleTestComplete = (result: TestCompletion) => {
     setTestResult(result);
     setCurrentPage('test-results');
     window.location.hash = '';

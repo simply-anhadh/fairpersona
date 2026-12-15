@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Shield, Zap, Users, Star, Sparkles } from 'lucide-react';
 import { useStore } from '../store/useStore';

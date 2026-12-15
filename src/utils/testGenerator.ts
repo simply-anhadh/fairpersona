@@ -1,4 +1,4 @@
-import { TestQuestion, Skill } from '../types';
+import { TestQuestion, Skill, TestAnswer, TestGradeResult } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
 // Question banks for different skills
@@ -141,7 +141,6 @@ const questionBanks: Record<string, TestQuestion[]> = {
 
 // Generate additional questions using AI-like logic
 const generateAdditionalQuestions = (skill: Skill, count: number): TestQuestion[] => {
-  const baseQuestions = questionBanks[skill.id] || [];
   const additionalQuestions: TestQuestion[] = [];
   
   // Generate variations of existing questions
@@ -168,7 +167,7 @@ const generateAdditionalQuestions = (skill: Skill, count: number): TestQuestion[
   return additionalQuestions;
 };
 
-export const generateSkillTest = (skill: Skill, userId: string): TestQuestion[] => {
+export const generateSkillTest = (skill: Skill): TestQuestion[] => {
   const baseQuestions = questionBanks[skill.id] || [];
   const additionalQuestions = generateAdditionalQuestions(skill, Math.max(0, 8 - baseQuestions.length));
   
@@ -186,7 +185,7 @@ export const generateSkillTest = (skill: Skill, userId: string): TestQuestion[] 
   }));
 };
 
-export const gradeTest = (questions: TestQuestion[], answers: any[]): { score: number; totalPoints: number; passed: boolean; feedback: string[] } => {
+export const gradeTest = (questions: TestQuestion[], answers: Array<TestAnswer['answer'] | undefined>): TestGradeResult => {
   let earnedPoints = 0;
   const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
   const feedback: string[] = [];
@@ -207,29 +206,32 @@ export const gradeTest = (questions: TestQuestion[], answers: any[]): { score: n
         break;
         
       case 'short_text':
-      case 'scenario':
+      case 'scenario': {
         // Simulate AI grading with random scoring for demo
         const aiScore = Math.random() > 0.3 ? 1 : 0.7; // 70% chance of good score
         const pointsEarned = Math.floor(question.points * aiScore);
         earnedPoints += pointsEarned;
         feedback.push(`Question ${index + 1}: AI graded response - ${pointsEarned}/${question.points} points`);
         break;
+      }
         
-      case 'code':
+      case 'code': {
         // Simulate code evaluation
         const codeScore = Math.random() > 0.4 ? 1 : 0.6;
         const codePoints = Math.floor(question.points * codeScore);
         earnedPoints += codePoints;
         feedback.push(`Question ${index + 1}: Code evaluation - ${codePoints}/${question.points} points`);
         break;
+      }
         
-      case 'file_upload':
+      case 'file_upload': {
         // Simulate file evaluation
         const fileScore = Math.random() > 0.3 ? 1 : 0.8;
         const filePoints = Math.floor(question.points * fileScore);
         earnedPoints += filePoints;
         feedback.push(`Question ${index + 1}: File evaluation - ${filePoints}/${question.points} points`);
         break;
+      }
     }
   });
   

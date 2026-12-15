@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Moon, Sun, User, Menu, X, LogOut } from 'lucide-react';
+import { Moon, Sun,  Menu, X, LogOut } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { WalletButton } from './WalletButton';
 import { AuthModal } from './AuthModal';
@@ -44,7 +44,8 @@ export function Navbar({ currentPage = 'home', onNavigate }: NavbarProps) {
       setIsAuthenticated(false);
       toast.success('Signed out successfully');
       handleNavigation('home');
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       toast.error(error.message);
     }
   };

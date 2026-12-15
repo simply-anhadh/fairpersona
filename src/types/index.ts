@@ -86,7 +86,7 @@ export interface Skill {
   estimatedTime: number; // in minutes
   passThreshold: number; // percentage
   prerequisites?: string[];
-  tags: string[];
+  tags?: string[];
 }
 
 export interface TestQuestion {
@@ -179,7 +179,7 @@ export interface SystemStats {
   totalCertifications: number;
   averageScore: number;
   popularSkills: { skillId: string; count: number }[];
-  recentActivity: any[];
+  recentActivity: unknown[];
 }
 
 // Anti-cheat Types
@@ -189,7 +189,7 @@ export interface AntiCheatEvent {
   userId: string;
   type: 'tab_switch' | 'copy_paste' | 'right_click' | 'dev_tools' | 'focus_loss';
   timestamp: string;
-  details: any;
+  details: Record<string, unknown>;
 }
 
 export interface ProctoringData {
@@ -201,4 +201,24 @@ export interface ProctoringData {
     enabled: boolean;
     violations: string[];
   };
+}
+// Result of grading one skill test, shared by TestInterface and TestResultsPage
+export interface TestGradeResult {
+  score: number;
+  totalPoints: number;
+  passed: boolean;
+  feedback: string[];
+}
+
+export interface TestCompletion {
+  test: SkillTest;
+  result: TestGradeResult;
+  skill: Skill;
+}
+
+export interface AppNotification {
+  id: string;
+  type?: 'success' | 'error' | 'info' | 'warning';
+  title?: string;
+  message: string;
 }

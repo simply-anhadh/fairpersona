@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Lock, User, Eye, EyeOff, Loader } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { AuthService } from '../services/authService';
@@ -27,6 +27,13 @@ const signUpSchema = yup.object({
   confirmPassword: yup.string().oneOf([yup.ref('password')], 'Passwords must match').required('Confirm password is required'),
 });
 
+interface AuthFormValues {
+  email: string;
+  password: string;
+  username?: string;
+  confirmPassword?: string;
+}
+
 export function AuthModal({ isOpen, onClose, initialMode = 'signin' }: AuthModalProps) {
   const { darkMode, setUser, setIsAuthenticated } = useStore();
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
@@ -38,13 +45,12 @@ export function AuthModal({ isOpen, onClose, initialMode = 'signin' }: AuthModal
     handleSubmit,
     formState: { errors },
     reset,
-    watch
-  } = useForm({
-    resolver: yupResolver(mode === 'signin' ? signInSchema : signUpSchema),
+  } = useForm<AuthFormValues>({
+    resolver: yupResolver(mode === 'signin' ? signInSchema : signUpSchema) as unknown as Resolver<AuthFormValues>,
     mode: 'onChange'
   });
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: AuthFormValues) => {
     setIsLoading(true);
     try {
       if (mode === 'signin') {
@@ -53,14 +59,15 @@ export function AuthModal({ isOpen, onClose, initialMode = 'signin' }: AuthModal
         setIsAuthenticated(true);
         toast.success(`Welcome back, ${user.username}!`);
       } else {
-        const user = await AuthService.signUp(data.email, data.password, data.username);
+        const user = await AuthService.signUp(data.email, data.password, data.username ?? '');
         setUser(user);
         setIsAuthenticated(true);
         toast.success(`Welcome to FairPersona, ${user.username}!`);
       }
       onClose();
       reset();
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       toast.error(error.message || 'Authentication failed. Please try again.');
     } finally {
       setIsLoading(false);

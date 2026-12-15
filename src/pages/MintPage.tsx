@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Upload, Zap, Check, AlertTriangle } from 'lucide-react';
 import { useStore } from '../store/useStore';
