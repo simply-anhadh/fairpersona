@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
 
@@ -106,5 +106,31 @@ describe('other collections', () => {
   it('are closed', async () => {
     await assertFails(getDoc(doc(alice(), 'personas/p1')));
     await assertFails(setDoc(doc(alice(), 'leaderboard/x'), { score: 1 }));
+  });
+});
+
+describe('credentials and attempts', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'credentials/c1'), { holderName: 'aarav', skillId: 'react-dev', score: 88 });
+      await setDoc(doc(db, 'attempts/a1'), { uid: 'alice', questions: [{ correctAnswer: 2 }] });
+    });
+  });
+
+  it('lets anyone, signed in or not, open a credential by its id', async () => {
+    await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'credentials/c1')));
+    await assertSucceeds(getDoc(doc(bob(), 'credentials/c1')));
+  });
+
+  it('does not let anyone list credentials or write one', async () => {
+    await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(), 'credentials')));
+    await assertFails(setDoc(doc(alice(), 'credentials/c2'), { holderName: 'alice', score: 100 }));
+    await assertFails(updateDoc(doc(alice(), 'credentials/c1'), { score: 100 }));
+  });
+
+  it('keeps attempts, which hold the answer key, closed even to their owner', async () => {
+    await assertFails(getDoc(doc(alice(), 'attempts/a1')));
+    await assertFails(setDoc(doc(alice(), 'attempts/a2'), { uid: 'alice' }));
   });
 });

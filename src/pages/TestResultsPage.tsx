@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, XCircle, Award, RefreshCw, Home } from 'lucide-react';
 import { useStore } from '../store/useStore';
@@ -16,7 +16,25 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
   const [isMinting, setIsMinting] = useState(false);
   const [isMinted, setIsMinted] = useState(false);
 
-  const { test, result, skill } = testResult;
+  const { test, result, skill, credentialId } = testResult;
+  const verifyUrl = credentialId ? `${window.location.origin}/#verify/${credentialId}` : null;
+
+  // The server already saved a verified stamp to the profile; mirror it locally once.
+  useEffect(() => {
+    if (!credentialId) return;
+    const { userCertifications: current, setUserCertifications: save } = useStore.getState();
+    if (current.some((c) => c.id === credentialId)) return;
+    save([...current, {
+      id: credentialId,
+      userId: test.userId,
+      skillId: skill.id,
+      skillName: skill.name,
+      testId: test.id,
+      score: result.score,
+      certifiedAt: new Date().toISOString(),
+      verified: true,
+    }]);
+  }, [credentialId, test.userId, test.id, skill.id, skill.name, result.score]);
   const { score, passed, feedback, pendingReview } = result;
 
   const handleMintBadge = async () => {
@@ -266,7 +284,15 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
         >
           {passed ? (
             <>
-              {!isMinted ? (
+              {verifyUrl ? (
+                <a
+                  href={verifyUrl}
+                  className="flex items-center justify-center space-x-2 px-8 py-4 bg-green-500 text-white rounded-xl font-semibold text-lg"
+                >
+                  <CheckCircle size={20} />
+                  <span>Verified stamp issued: open its public page</span>
+                </a>
+              ) : !isMinted ? (
                 <button
                   onClick={handleMintBadge}
                   disabled={isMinting}

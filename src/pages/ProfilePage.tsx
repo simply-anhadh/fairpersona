@@ -208,7 +208,13 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
                     className={`${stampTones[i % stampTones.length]} ${stampTilts[i % stampTilts.length]} flex h-[196px] flex-col justify-between rounded-[20px] border-[1.5px] border-ink p-4 shadow-hard`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px]">{c.verified ? 'Verified' : 'Self-check'}</span>
+                      {c.verified ? (
+                        <a href={`#verify/${c.id}`} className="font-mono text-[11px] underline underline-offset-2">
+                          Verified · public link
+                        </a>
+                      ) : (
+                        <span className="font-mono text-[11px]">Self-check</span>
+                      )}
                       {skill && <span aria-hidden>{skill.icon}</span>}
                     </div>
                     <div>

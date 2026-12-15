@@ -8,9 +8,10 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run --exclude tests/firestore.rules.test.ts",
+    "test": "vitest run --exclude tests/firestore.rules.test.ts --exclude tests/functions.emulator.test.ts",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-fairpersona \"vitest run tests/firestore.rules.test.ts\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-fairpersona \"vitest run tests/firestore.rules.test.ts\"",
+    "test:functions": "npm --prefix functions run build && firebase emulators:exec --only auth,firestore,functions --project demo-fairpersona \"vitest run tests/functions.emulator.test.ts\""
   },
   "dependencies": {
     "@hookform/resolvers": "^3.3.2",

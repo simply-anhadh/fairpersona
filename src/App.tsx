@@ -12,17 +12,19 @@ import { CommunityPage } from './pages/CommunityPage';
 import { SkillTestingPage } from './pages/SkillTestingPage';
 import { TestInterface } from './pages/TestInterface';
 import { TestResultsPage } from './pages/TestResultsPage';
+import { VerifyPage } from './pages/VerifyPage';
 import { AdminPanel } from './pages/AdminPanel';
 import type { TestCompletion } from './types';
 import { useStore } from './store/useStore';
 import { AuthService } from './services/authService';
 import { mockPersonas, generateAdditionalPersonas, mockLeaderboard, mockProposals } from './utils/mockData';
 
-type Page = 'home' | 'characterverse' | 'chat' | 'profile' | 'leaderboard' | 'mint' | 'community' | 'skills' | 'test' | 'test-results' | 'admin';
+type Page = 'verify' | 'home' | 'characterverse' | 'chat' | 'profile' | 'leaderboard' | 'mint' | 'community' | 'skills' | 'test' | 'test-results' | 'admin';
 
 function App() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [testSkillId, setTestSkillId] = useState<string | null>(null);
+  const [credentialId, setCredentialId] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<TestCompletion | null>(null);
   const { 
     setPersonas, 
@@ -65,6 +67,9 @@ function App() {
         const skillId = hash.split('/')[1];
         setTestSkillId(skillId);
         setCurrentPage('test');
+      } else if (hash.startsWith('verify/')) {
+        setCredentialId(hash.split('/')[1] ?? '');
+        setCurrentPage('verify');
       }
     };
 
@@ -108,6 +113,12 @@ function App() {
     switch (currentPage) {
       case 'home':
         return <LandingPage onNavigate={handleNavigate} />;
+      case 'verify':
+        return credentialId ? (
+          <VerifyPage credentialId={credentialId} onNavigate={handleNavigate} />
+        ) : (
+          <LandingPage onNavigate={handleNavigate} />
+        );
       case 'characterverse':
         return <CharacterversePage />;
       case 'chat':
@@ -154,7 +165,7 @@ function App() {
       <Layout currentPage={currentPage} onNavigate={handleNavigate}>
         <div className="relative">
           {/* Navigation for non-landing pages */}
-          {currentPage !== 'home' && currentPage !== 'test' && currentPage !== 'test-results' && (
+          {currentPage !== 'home' && currentPage !== 'verify' && currentPage !== 'test' && currentPage !== 'test-results' && (
             <div className="bg-transparent">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <nav className="flex space-x-8 py-4">

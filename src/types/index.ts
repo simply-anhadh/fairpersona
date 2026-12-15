@@ -216,6 +216,8 @@ export interface TestCompletion {
   test: SkillTest;
   result: TestGradeResult;
   skill: Skill;
+  /** Set when the server graded a pass and issued a public credential. */
+  credentialId?: string | null;
 }
 
 export interface AppNotification {

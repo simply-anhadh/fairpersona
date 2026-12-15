@@ -2,11 +2,18 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Clock,  CheckCircle,  Camera,  Upload, Code } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { generateSkillTest, gradeTest } from '../utils/testGenerator';
 import { availableSkills } from '../utils/skillsData';
+import { startServerTest, submitServerTest } from '../services/gradingService';
 import { TestQuestion, SkillTest, TestAnswer, TestCompletion } from '../types';
 import Webcam from 'react-webcam';
 import clsx from 'clsx';
+import toast from 'react-hot-toast';
+
+// 'server' grades on Cloud Functions and keeps the answer key out of the
+// browser bundle. Anything else grades in the browser as a self-check.
+// Keep the local branches below unreachable in server mode, so the build
+// drops the question bank chunk.
+const SERVER_GRADING = import.meta.env.VITE_GRADING_MODE === 'server';
 
 interface TestInterfaceProps {
   skillId: string;
@@ -28,40 +35,62 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
 
   const skill = availableSkills.find(s => s.id === skillId);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const attemptIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (!skill || !user) return;
+    let cancelled = false;
 
-    // Generate test
-    const questions = generateSkillTest(skill);
-    const test: SkillTest = {
-      id: `test_${Date.now()}`,
-      skillId: skill.id,
-      userId: user.id,
-      questions,
-      startedAt: new Date().toISOString(),
-      status: 'in_progress',
-      timeSpent: 0,
-      answers: []
+    const begin = async () => {
+      let questions: TestQuestion[];
+      let seconds = skill.estimatedTime * 60;
+      if (SERVER_GRADING) {
+        const started = await startServerTest(skill.id);
+        attemptIdRef.current = started.attemptId;
+        questions = started.questions;
+        seconds = started.timeLimitSeconds;
+      } else {
+        const { generateSkillTest } = await import('../utils/testGenerator');
+        questions = generateSkillTest(skill);
+      }
+      if (cancelled) return;
+
+      const test: SkillTest = {
+        id: attemptIdRef.current ?? `test_${Date.now()}`,
+        skillId: skill.id,
+        userId: user.id,
+        questions,
+        startedAt: new Date().toISOString(),
+        status: 'in_progress',
+        timeSpent: 0,
+        answers: []
+      };
+
+      setCurrentTest(test);
+      setActiveTest(test);
+      setTimeRemaining(seconds);
+      setAnswers(new Array(questions.length).fill(null));
+
+      timerRef.current = setInterval(() => {
+        setTimeRemaining(prev => {
+          if (prev <= 1) {
+            // Use the latest submit handler; the one captured here would see no test yet
+            submitRef.current();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
     };
 
-    setCurrentTest(test);
-    setActiveTest(test);
-    setTimeRemaining(skill.estimatedTime * 60); // Convert to seconds
-    setAnswers(new Array(questions.length).fill(null));
-
-    // Start timer
-    timerRef.current = setInterval(() => {
-      setTimeRemaining(prev => {
-        if (prev <= 1) {
-          // Use the latest submit handler; the one captured here would see no test yet
-          submitRef.current();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    begin().catch((error) => {
+      console.error('Error starting test:', error);
+      if (!cancelled) setLoadError("The test couldn't start. Check your connection and try again.");
+    });
 
     return () => {
+      cancelled = true;
       if (timerRef.current) {
         clearInterval(timerRef.current);
       }
@@ -102,8 +131,18 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
     setIsSubmitting(true);
 
     try {
-      // Grade the test
-      const result = gradeTest(currentTest.questions, answers.map(a => a?.answer), skill.passThreshold);
+      const given = answers.map(a => a?.answer);
+      let result: TestCompletion['result'];
+      let credentialId: string | null = null;
+      if (SERVER_GRADING) {
+        if (!attemptIdRef.current) throw new Error('No test attempt to submit');
+        const graded = await submitServerTest(attemptIdRef.current, given);
+        credentialId = graded.credentialId;
+        result = graded;
+      } else {
+        const { gradeTest } = await import('../utils/testGenerator');
+        result = gradeTest(currentTest.questions, given, skill.passThreshold);
+      }
       
       // Update test status
       const completedTest: SkillTest = {
@@ -115,13 +154,16 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
         answers
       };
 
+      if (timerRef.current) clearInterval(timerRef.current);
       onComplete({
         test: completedTest,
         result,
-        skill
+        skill,
+        credentialId
       });
     } catch (error) {
       console.error('Error submitting test:', error);
+      toast.error("Your answers couldn't be sent. Check your connection and submit again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -286,6 +328,20 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
         return null;
     }
   };
+
+  if (loadError) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-lg text-ink">{loadError}</p>
+        <button
+          onClick={onExit}
+          className="rounded-full border-[1.5px] border-ink bg-signal px-5 py-2.5 font-semibold shadow-hard-sm"
+        >
+          Back to tests
+        </button>
+      </div>
+    );
+  }
 
   if (!currentTest || !skill) {
     return (
