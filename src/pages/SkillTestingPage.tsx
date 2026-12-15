@@ -24,7 +24,7 @@ export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
   });
 
   const isSkillCertified = (skillId: string) => {
-    return userCertifications.some(cert => cert.skillId === skillId && cert.verified);
+    return userCertifications.some(cert => cert.skillId === skillId);
   };
 
   const handleStartTest = (skill: Skill) => {
@@ -64,8 +64,8 @@ export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
             'text-xl max-w-3xl mx-auto',
             darkMode ? 'text-gray-400' : 'text-gray-600'
           )}>
-            Prove your expertise through AI-generated skill tests and earn verified NFT badges. 
-            Only those who pass our rigorous assessments receive certification.
+            Take a timed skill test and save passing results to your passport.
+            Scores are self-checks for now; verified stamps come once grading runs on our server.
           </p>
         </motion.div>
 
@@ -281,7 +281,7 @@ export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
                   {isCertified ? (
                     <>
                       <Award size={16} />
-                      <span>Certified</span>
+                      <span>Passed</span>
                     </>
                   ) : (
                     <>

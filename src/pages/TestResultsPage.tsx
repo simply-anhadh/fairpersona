@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle, XCircle, Award, RefreshCw, Home, Share2, Download } from 'lucide-react';
+import { CheckCircle, XCircle, Award, RefreshCw, Home } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { TestCompletion } from '../types';
 import clsx from 'clsx';
@@ -17,7 +17,7 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
   const [isMinted, setIsMinted] = useState(false);
 
   const { test, result, skill } = testResult;
-  const { score, passed, feedback } = result;
+  const { score, passed, feedback, pendingReview } = result;
 
   const handleMintBadge = async () => {
     if (!passed) return;
@@ -25,10 +25,8 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
     setIsMinting(true);
 
     try {
-      // Simulate minting process
-      await new Promise(resolve => setTimeout(resolve, 3000));
-
-      // Create certification
+      // Saved on this device only. It stays a self-check (verified: false)
+      // until grading runs on a server and issues the stamp.
       const certification = {
         id: `cert_${Date.now()}`,
         userId: test.userId,
@@ -37,8 +35,7 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
         testId: test.id,
         score,
         certifiedAt: new Date().toISOString(),
-        nftTokenId: `nft_${Math.random().toString(36).substr(2, 9)}`,
-        verified: true
+        verified: false
       };
 
       setUserCertifications([...userCertifications, certification]);
@@ -238,6 +235,11 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
           )}>
             Detailed Feedback
           </h3>
+          {pendingReview > 0 && (
+            <p className={clsx('mb-4 text-sm', darkMode ? 'text-gray-400' : 'text-gray-600')}>
+              {pendingReview === 1 ? 'Your written answer is' : `${pendingReview} written answers are`} saved but not scored yet. Your score comes from the multiple choice questions.
+            </p>
+          )}
           <div className="space-y-2">
             {feedback.map((item, index) => (
               <div
@@ -273,19 +275,19 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
                   {isMinting ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      <span>Minting NFT Badge...</span>
+                      <span>Saving...</span>
                     </>
                   ) : (
                     <>
                       <Award size={20} />
-                      <span>Mint Certification Badge</span>
+                      <span>Save to my passport</span>
                     </>
                   )}
                 </button>
               ) : (
                 <div className="flex items-center space-x-2 px-8 py-4 bg-green-500 text-white rounded-xl font-semibold text-lg">
                   <CheckCircle size={20} />
-                  <span>Badge Minted Successfully!</span>
+                  <span>Saved to your passport</span>
                 </div>
               )}
 
@@ -309,7 +311,7 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
                 className="flex items-center justify-center space-x-2 px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white rounded-xl font-semibold text-lg transition-all duration-200"
               >
                 <RefreshCw size={20} />
-                <span>Retake Test (Available in 7 days)</span>
+                <span>Retake test</span>
               </button>
 
               <button
@@ -344,24 +346,14 @@ export function TestResultsPage({ testResult, onRetake, onHome }: TestResultsPag
                 'text-2xl font-bold mb-4',
                 darkMode ? 'text-white' : 'text-gray-900'
               )}>
-                🏆 Certification NFT Minted
+                Saved as a self-check
               </h3>
               <p className={clsx(
                 'text-sm mb-4',
                 darkMode ? 'text-gray-400' : 'text-gray-600'
               )}>
-                Your verified skill badge has been minted as an NFT and added to your profile.
+                This result is saved on this device and shows on your passport as a self-check. It becomes a verified stamp once grading runs on our server.
               </p>
-              <div className="flex justify-center space-x-4">
-                <button className="flex items-center space-x-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors duration-200">
-                  <Share2 size={16} />
-                  <span>Share</span>
-                </button>
-                <button className="flex items-center space-x-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors duration-200">
-                  <Download size={16} />
-                  <span>Download Certificate</span>
-                </button>
-              </div>
             </div>
           </motion.div>
         )}

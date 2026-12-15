@@ -208,6 +208,8 @@ export interface TestGradeResult {
   totalPoints: number;
   passed: boolean;
   feedback: string[];
+  /** Written answers saved but not scored yet. */
+  pendingReview: number;
 }
 
 export interface TestCompletion {

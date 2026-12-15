@@ -115,9 +115,6 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
         answers
       };
 
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
       onComplete({
         test: completedTest,
         result,
@@ -426,7 +423,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
                   'text-sm font-medium',
                   darkMode ? 'text-gray-400' : 'text-gray-600'
                 )}>
-                  {currentQuestion.points} points
+                  {currentQuestion.type === 'mcq' ? `${currentQuestion.points} points` : 'Practice · not scored yet'}
                 </div>
               </div>
 
