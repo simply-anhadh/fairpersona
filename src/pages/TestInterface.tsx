@@ -3,14 +3,14 @@ import { motion } from 'framer-motion';
 import { Clock,  CheckCircle,  Camera,  Upload, Code } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { availableSkills } from '../utils/skillsData';
-import { startServerTest, submitServerTest } from '../services/gradingService';
+import { GradingError, startServerTest, submitServerTest } from '../services/gradingService';
 import { TestQuestion, SkillTest, TestAnswer, TestCompletion } from '../types';
 import Webcam from 'react-webcam';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
 
-// 'server' grades on Cloud Functions and keeps the answer key out of the
-// browser bundle. Anything else grades in the browser as a self-check.
+// 'server' grades on the grading server in server/ and keeps the answer key
+// out of the browser bundle. Anything else grades in the browser as a self-check.
 // Keep the local branches below unreachable in server mode, so the build
 // drops the question bank chunk.
 const SERVER_GRADING = import.meta.env.VITE_GRADING_MODE === 'server';
@@ -36,11 +36,14 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
   const skill = availableSkills.find(s => s.id === skillId);
 
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [slowStart, setSlowStart] = useState(false);
   const attemptIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!skill || !user) return;
     let cancelled = false;
+    // A sleeping free server can take up to a minute to answer.
+    const slowTimer = setTimeout(() => setSlowStart(true), 4000);
 
     const begin = async () => {
       let questions: TestQuestion[];
@@ -54,6 +57,7 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
         const { generateSkillTest } = await import('../utils/testGenerator');
         questions = generateSkillTest(skill);
       }
+      clearTimeout(slowTimer);
       if (cancelled) return;
 
       const test: SkillTest = {
@@ -86,11 +90,18 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
 
     begin().catch((error) => {
       console.error('Error starting test:', error);
-      if (!cancelled) setLoadError("The test couldn't start. Check your connection and try again.");
+      clearTimeout(slowTimer);
+      if (cancelled) return;
+      setLoadError(
+        error instanceof GradingError && error.status < 500
+          ? error.message
+          : "The test couldn't start. Check your connection and try again.",
+      );
     });
 
     return () => {
       cancelled = true;
+      clearTimeout(slowTimer);
       if (timerRef.current) {
         clearInterval(timerRef.current);
       }
@@ -163,7 +174,11 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
       });
     } catch (error) {
       console.error('Error submitting test:', error);
-      toast.error("Your answers couldn't be sent. Check your connection and submit again.");
+      toast.error(
+        error instanceof GradingError && error.status < 500 && error.status !== 401
+          ? error.message
+          : "Your answers couldn't be sent. Check your connection and submit again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -345,8 +360,13 @@ export function TestInterface({ skillId, onComplete, onExit }: TestInterfaceProp
 
   if (!currentTest || !skill) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-500"></div>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-center">
+        <div className="h-16 w-16 animate-spin rounded-full border-[3px] border-line border-t-signal" />
+        {slowStart && (
+          <p className="max-w-sm text-ink-muted">
+            Starting the grading server. The first test after a quiet spell can take up to a minute.
+          </p>
+        )}
       </div>
     );
   }

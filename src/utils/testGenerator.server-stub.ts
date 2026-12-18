@@ -1,6 +1,6 @@
 // Used instead of testGenerator.ts when VITE_GRADING_MODE=server (see
 // vite.config.ts), so the question bank and answer key never reach the
-// browser bundle. Tests are generated and graded by functions/ instead.
+// browser bundle. Tests are generated and graded by the server in server/ instead.
 import type { Skill, TestAnswer, TestGradeResult, TestQuestion } from '../types';
 
 const disabled = (): never => {

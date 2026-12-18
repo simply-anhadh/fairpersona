@@ -1,5 +1,5 @@
 // Copies the question bank, skills list and grading code from the web app
-// into functions/src/shared so the server grades with the same source.
+// into server/src/shared so the server grades with the same source.
 // The copies are generated: edit the originals under ../src instead.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

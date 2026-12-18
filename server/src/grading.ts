@@ -1,28 +1,23 @@
-import { initializeApp } from 'firebase-admin/app';
-import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
-import { setGlobalOptions } from 'firebase-functions/v2';
-import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore';
 import { GRACE_SECONDS, StoredQuestion, cleanAnswers, isLate, toPublicQuestion } from './attemptLogic';
 import { availableSkills } from './shared/skillsData';
 import { generateSkillTest, gradeTest } from './shared/testGenerator';
 
-initializeApp();
-setGlobalOptions({ region: 'asia-south1', maxInstances: 10 });
-
-const db = getFirestore();
-db.settings({ ignoreUndefinedProperties: true });
+/** An error the API sends back to the browser as JSON. */
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string) {
+    super(message);
+  }
+}
 
 /**
  * Start a test. The questions, with their answer key, are stored in
  * attempts/{id}, which no browser can read. The browser only gets the
  * questions and options.
  */
-export const startTest = onCall(async (request) => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError('unauthenticated', 'Sign in to take a test.');
-
-  const skill = availableSkills.find((s) => s.id === request.data?.skillId);
-  if (!skill) throw new HttpsError('invalid-argument', 'That skill does not exist.');
+export async function startTest(db: Firestore, uid: string, skillId: unknown) {
+  const skill = availableSkills.find((s) => s.id === skillId);
+  if (!skill) throw new ApiError(400, 'invalid-argument', 'That skill does not exist.');
 
   const questions = generateSkillTest(skill) as StoredQuestion[];
   const timeLimitSeconds = skill.estimatedTime * 60;
@@ -39,19 +34,15 @@ export const startTest = onCall(async (request) => {
   });
 
   return { attemptId: ref.id, timeLimitSeconds, questions: questions.map(toPublicQuestion) };
-});
+}
 
 /**
- * Grade a submitted test on the server. A pass on time creates a public
- * credentials/{id} record and adds a verified stamp to the user's profile.
+ * Grade a submitted test. A pass on time creates a public credentials/{id}
+ * record and adds a verified stamp to the user's profile.
  */
-export const submitTest = onCall(async (request) => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError('unauthenticated', 'Sign in to submit a test.');
-
-  const attemptId = request.data?.attemptId;
-  if (typeof attemptId !== 'string' || attemptId === '') {
-    throw new HttpsError('invalid-argument', 'Missing attempt id.');
+export async function submitTest(db: Firestore, uid: string, attemptId: unknown, rawAnswers: unknown) {
+  if (typeof attemptId !== 'string' || attemptId === '' || attemptId.includes('/')) {
+    throw new ApiError(400, 'invalid-argument', 'Missing attempt id.');
   }
 
   return db.runTransaction(async (tx) => {
@@ -60,17 +51,17 @@ export const submitTest = onCall(async (request) => {
     const [attempt, user] = await Promise.all([tx.get(attemptRef), tx.get(userRef)]);
 
     if (!attempt.exists || attempt.get('uid') !== uid) {
-      throw new HttpsError('not-found', 'That test attempt was not found.');
+      throw new ApiError(404, 'not-found', 'That test attempt was not found.');
     }
     if (attempt.get('status') !== 'in_progress') {
-      throw new HttpsError('failed-precondition', 'This test was already submitted.');
+      throw new ApiError(409, 'failed-precondition', 'This test was already submitted.');
     }
 
     const skill = availableSkills.find((s) => s.id === attempt.get('skillId'));
-    if (!skill) throw new HttpsError('failed-precondition', 'That skill no longer exists.');
+    if (!skill) throw new ApiError(409, 'failed-precondition', 'That skill no longer exists.');
 
     const questions = attempt.get('questions') as StoredQuestion[];
-    const answers = cleanAnswers(request.data?.answers, questions);
+    const answers = cleanAnswers(rawAnswers, questions);
     const now = Timestamp.now();
     const late = isLate((attempt.get('expiresAt') as Timestamp).toMillis(), now.toMillis());
 
@@ -116,4 +107,4 @@ export const submitTest = onCall(async (request) => {
 
     return { ...result, passed, late, credentialId };
   });
-});
+}

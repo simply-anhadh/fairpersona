@@ -5,7 +5,7 @@ import {
   isLate,
   toPublicQuestion,
   type StoredQuestion,
-} from '../functions/src/attemptLogic';
+} from '../server/src/attemptLogic';
 
 const mcq: StoredQuestion = {
   id: 'q1', type: 'mcq', question: 'Pick', options: ['a', 'b', 'c'], correctAnswer: 1,

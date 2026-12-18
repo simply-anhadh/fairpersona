@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Brain, Clock, Award,  Search, Play, CheckCircle } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { availableSkills, skillCategories, getDifficultyColor } from '../utils/skillsData';
 import { Skill } from '../types';
 import clsx from 'clsx';
+import { wakeGradingServer } from '../services/gradingService';
 
 interface SkillTestingPageProps {
   onNavigate?: (page: string) => void;
@@ -12,6 +13,11 @@ interface SkillTestingPageProps {
 
 export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
   const { darkMode, userCertifications } = useStore();
+
+  // Wake the free grading server while the person picks a test.
+  useEffect(() => {
+    if (import.meta.env.VITE_GRADING_MODE === 'server') wakeGradingServer();
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);

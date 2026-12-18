@@ -1,5 +1,5 @@
 // Small, dependency-free helpers for test attempts. Kept separate from
-// index.ts so they can be unit tested without Firebase.
+// grading.ts so they can be unit tested without Firebase.
 
 /** Extra seconds allowed after the time limit, for slow networks. */
 export const GRACE_SECONDS = 120;
