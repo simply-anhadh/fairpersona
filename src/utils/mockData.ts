@@ -117,6 +117,7 @@ export const generateAdditionalPersonas = (): AIPersona[] => {
 
 export const mockUser: UserProfile = {
   id: '1',
+  email: 'demo@example.com',
   address: '0x742d35cc6479c532c10d35cc6479c532c10d35c6479c532c1',
   carvId: 'CARV-7231-USER-001',
   username: 'web3_explorer',
@@ -128,6 +129,8 @@ export const mockUser: UserProfile = {
   joinedAt: '2024-01-01',
   totalInteractions: 234,
   reputationScore: 4250,
+  skillCertifications: [],
+  testHistory: [],
 };
 
 export const mockLeaderboard: LeaderboardEntry[] = [

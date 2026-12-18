@@ -1,0 +1,18 @@
+# Render Blueprint for the grading server (free plan).
+# Render > New > Blueprint, pick this repo, then fill in the secret values.
+services:
+  - type: web
+    name: fairpersona-grading
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm --prefix server ci && npm --prefix server run build
+    startCommand: npm --prefix server start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOWED_ORIGINS
+        value: https://fairpersona.web.app,https://fairpersona.firebaseapp.com
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false

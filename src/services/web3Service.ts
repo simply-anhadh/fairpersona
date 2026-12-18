@@ -36,21 +36,25 @@ export class Web3Service {
       await this.switchToPolygonTestnet();
       
       return address;
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       throw new Error(`Failed to connect wallet: ${error.message}`);
     }
   }
 
   private static async switchToPolygonTestnet() {
+    const ethereum = window.ethereum;
+    if (!ethereum) return;
     try {
-      await window.ethereum.request({
+      await ethereum.request({
         method: 'wallet_switchEthereumChain',
         params: [{ chainId: '0x13881' }], // Polygon Mumbai testnet
       });
-    } catch (switchError: any) {
+    } catch (switchErrorRaw) {
+      const switchError = switchErrorRaw as { message: string; code?: string | number };
       // Chain not added, add it
       if (switchError.code === 4902) {
-        await window.ethereum.request({
+        await ethereum.request({
           method: 'wallet_addEthereumChain',
           params: [{
             chainId: '0x13881',
@@ -82,19 +86,6 @@ export class Web3Service {
       // Create contract instance
       this.contract = new ethers.Contract(CONTRACT_ADDRESS, SOULBOUND_ABI, this.signer);
 
-      // Create metadata for IPFS (simplified for demo)
-      const metadata = {
-        name: `${skillName} Certification`,
-        description: `Verified skill certification for ${skillName}`,
-        image: `https://api.dicebear.com/7.x/shapes/svg?seed=${skillName}`,
-        attributes: [
-          { trait_type: "Skill", value: skillName },
-          { trait_type: "Score", value: score },
-          { trait_type: "Verified", value: true },
-          { trait_type: "Issue Date", value: new Date().toISOString() }
-        ]
-      };
-
       // For demo, we'll use a mock IPFS URL
       const tokenURI = `https://ipfs.io/ipfs/mock-${Date.now()}`;
 
@@ -118,12 +109,13 @@ export class Web3Service {
       });
 
       return tokenId;
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       throw new Error(`Failed to mint token: ${error.message}`);
     }
   }
 
-  static async getUserTokens(userAddress: string): Promise<any[]> {
+  static async getUserTokens(userAddress: string): Promise<{ tokenId: string; tokenURI: string }[]> {
     if (!this.provider) {
       throw new Error('Provider not initialized');
     }
@@ -133,7 +125,7 @@ export class Web3Service {
       
       // Get user's token balance
       const balance = await this.contract.balanceOf(userAddress);
-      const tokens = [];
+      const tokens: { tokenId: string; tokenURI: string }[] = [];
 
       // Get all tokens owned by user
       for (let i = 0; i < balance; i++) {
@@ -143,7 +135,8 @@ export class Web3Service {
       }
 
       return tokens;
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       console.error('Error getting user tokens:', error);
       return [];
     }
@@ -166,6 +159,6 @@ export class Web3Service {
 // Extend Window interface for TypeScript
 declare global {
   interface Window {
-    ethereum?: any;
+    ethereum?: ethers.Eip1193Provider;
   }
 }

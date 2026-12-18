@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Users, Vote, MessageSquare, Plus, Clock, CheckCircle, XCircle } from 'lucide-react';
 import { useStore } from '../store/useStore';
@@ -378,7 +378,7 @@ export function CommunityPage() {
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={clsx(
                 'flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-200',
                 activeTab === tab.id

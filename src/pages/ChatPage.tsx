@@ -1,6 +1,5 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import { MessageCircle, Sparkles } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { ChatInterface } from '../components/ChatInterface';
 import clsx from 'clsx';
@@ -72,7 +71,7 @@ export function ChatPage() {
               title: 'Real-time',
               description: 'Instant responses with natural conversation flow',
             },
-          ].map((feature, index) => (
+          ].map((feature) => (
             <div
               key={feature.title}
               className={clsx(

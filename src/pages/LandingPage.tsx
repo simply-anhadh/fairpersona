@@ -1,273 +1,194 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Shield, Zap, Users, Star, Sparkles } from 'lucide-react';
-import { useStore } from '../store/useStore';
-import { ThreeScene } from '../components/ThreeScene';
-import clsx from 'clsx';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Check } from 'lucide-react';
+import { availableSkills } from '../utils/skillsData';
 
 interface LandingPageProps {
   onNavigate: (page: string) => void;
 }
 
+// Sample stamps for the hero illustration. Not real users or results.
+const sampleStamps = [
+  { skill: 'React', score: 92, meta: 'Advanced', tone: 'bg-stamp-butter', tilt: 'rotate-6', pos: 'left-0 top-[340px]' },
+  { skill: 'Solidity', score: 81, meta: 'Intermediate', tone: 'bg-stamp-lilac', tilt: '-rotate-3', pos: 'left-[38%] top-[360px]' },
+  { skill: 'UI/UX', score: 77, meta: 'Intermediate', tone: 'bg-stamp-sky', tilt: 'rotate-3', pos: 'right-0 top-[330px]' },
+];
+
+const steps = [
+  {
+    n: '01',
+    title: 'Pick a skill and take the test',
+    body: 'Timed questions with an optional camera check. Multiple choice is marked instantly.',
+    tone: 'bg-stamp-butter',
+  },
+  {
+    n: '02',
+    title: 'See how every answer scored',
+    body: 'Your result shows points per question, so you know exactly where marks came from.',
+    tone: 'bg-stamp-lilac',
+  },
+  {
+    n: '03',
+    title: 'Keep it on your skill passport',
+    body: 'Passed tests collect on your passport. Onchain credentials are being built next.',
+    tone: 'bg-stamp-sky',
+  },
+];
+
 export function LandingPage({ onNavigate }: LandingPageProps) {
-  const { darkMode } = useStore();
-
-  const features = [
-    {
-      icon: Shield,
-      title: 'Fair AI Systems',
-      description: 'Advanced algorithms ensure ethical and unbiased AI interactions with transparent scoring metrics.',
-    },
-    {
-      icon: Zap,
-      title: 'Web3 Integration',
-      description: 'Blockchain-based identity and reputation system powered by ERC-7231 standards.',
-    },
-    {
-      icon: Users,
-      title: 'Community Driven',
-      description: 'Decentralized governance where community members shape the future of AI personas.',
-    },
-    {
-      icon: Star,
-      title: 'Dynamic Reputation',
-      description: 'Real-time reputation scoring based on interactions, contributions, and community feedback.',
-    },
-  ];
-
-  const stats = [
-    { label: 'AI Personas', value: '20+' },
-    { label: 'Active Users', value: '1.2K' },
-    { label: 'Interactions', value: '15K+' },
-    { label: 'Trust Score', value: '95%' },
-  ];
+  const reduceMotion = useReducedMotion();
+  const rise = reduceMotion
+    ? {}
+    : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45 } };
+  const ticker = availableSkills.map((s) => s.name);
 
   return (
-    <div className={clsx(
-      'min-h-screen',
-      darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'
-    )}>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/20 to-pink-600/20"></div>
-        
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left Column */}
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
+    <div className="bg-paper text-ink font-sans">
+      {/* Hero */}
+      <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
+        <motion.div {...rise} className="flex flex-col gap-7">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border-[1.5px] border-ink bg-white px-3 py-1.5 text-sm font-medium">
+            <span className="h-2 w-2 rounded-full bg-signal" />
+            Skill tests with proof you can share
+          </span>
+          <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
+            Skills you can <span className="font-accent font-normal italic text-signal-text">prove,</span> not just claim.
+          </h1>
+          <p className="max-w-xl text-lg leading-relaxed text-ink-muted">
+            Take a skill test, see how each answer was scored, and keep your results on a skill passport. A line on your
+            resume becomes something people can check.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => onNavigate('skills')}
+              className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink bg-signal px-6 py-3.5 font-semibold text-ink shadow-hard transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.6 }}
-                className="flex items-center space-x-2 mb-6"
-              >
-                <Sparkles className="text-blue-500" size={24} />
-                <span className={clsx(
-                  'text-sm font-medium px-3 py-1 rounded-full',
-                  darkMode ? 'bg-blue-900/50 text-blue-300' : 'bg-blue-100 text-blue-800'
-                )}>
-                  Web3 × AI Innovation
-                </span>
-              </motion.div>
-
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.6 }}
-                className="text-5xl lg:text-6xl font-bold mb-6 leading-tight"
-              >
-                Welcome to{' '}
-                <span className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                  FairPersona
-                </span>
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.6 }}
-                className={clsx(
-                  'text-xl leading-relaxed mb-8',
-                  darkMode ? 'text-gray-300' : 'text-gray-600'
-                )}
-              >
-                Where AI meets fairness and blockchain powers trust. Experience the future of 
-                decentralized AI personas with transparent reputation systems and community governance.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.6 }}
-                className="flex flex-col sm:flex-row gap-4"
-              >
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => onNavigate('characterverse')}
-                  className="flex items-center justify-center space-x-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg"
-                >
-                  <span>Explore Characters</span>
-                  <ArrowRight size={20} />
-                </motion.button>
-
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => onNavigate('chat')}
-                  className={clsx(
-                    'flex items-center justify-center space-x-2 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 border-2',
-                    darkMode
-                      ? 'border-gray-600 text-gray-300 hover:border-gray-500 hover:text-white'
-                      : 'border-gray-300 text-gray-700 hover:border-gray-400 hover:text-gray-900'
-                  )}
-                >
-                  <span>Try AI Chat</span>
-                </motion.button>
-              </motion.div>
-            </motion.div>
-
-            {/* Right Column - 3D Scene */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4, duration: 0.8 }}
-              className="relative h-96 lg:h-[500px]"
+              Take a free skill test <ArrowRight size={18} aria-hidden />
+            </button>
+            <a
+              href="#how-it-works"
+              className="inline-flex items-center rounded-full border-[1.5px] border-ink bg-white px-6 py-3.5 font-medium hover:bg-paper"
             >
-              <ThreeScene />
-            </motion.div>
+              See how it works
+            </a>
           </div>
-        </div>
-
-        {/* Floating Elements */}
-        <motion.div
-          animate={{ y: [0, -20, 0] }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-20 right-20 w-16 h-16 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full opacity-20 blur-xl"
-        />
-        <motion.div
-          animate={{ y: [0, 20, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="absolute bottom-40 left-10 w-12 h-12 bg-gradient-to-r from-pink-400 to-red-400 rounded-full opacity-20 blur-xl"
-        />
-      </section>
-
-      {/* Stats Section */}
-      <section className={clsx(
-        'py-16 border-t',
-        darkMode ? 'border-gray-800 bg-gray-800/50' : 'border-gray-200 bg-gray-50'
-      )}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1, duration: 0.6 }}
-                className="text-center"
-              >
-                <div className="text-3xl lg:text-4xl font-bold text-blue-500 mb-2">
-                  {stat.value}
-                </div>
-                <div className={clsx(
-                  'text-sm font-medium',
-                  darkMode ? 'text-gray-400' : 'text-gray-600'
-                )}>
-                  {stat.label}
-                </div>
-              </motion.div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-muted">
+            {['Email sign-in, wallet optional', 'Points shown for every question', 'Free to take'].map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <Check size={16} className="text-verified" aria-hidden /> {t}
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ul>
+        </motion.div>
 
-      {/* Features Section */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl font-bold mb-4">
-              Revolutionary AI × Web3 Platform
-            </h2>
-            <p className={clsx(
-              'text-xl max-w-3xl mx-auto',
-              darkMode ? 'text-gray-400' : 'text-gray-600'
-            )}>
-              Experience the next generation of AI interactions with transparent fairness metrics,
-              blockchain-powered reputation, and community-driven governance.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1, duration: 0.6 }}
-                whileHover={{ y: -5 }}
-                className={clsx(
-                  'p-6 rounded-xl transition-all duration-300 hover:shadow-lg',
-                  darkMode ? 'bg-gray-800 hover:bg-gray-750' : 'bg-white hover:shadow-xl'
-                )}
-              >
-                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mb-4">
-                  <feature.icon size={24} className="text-white" />
+        {/* Passport illustration (sample data) */}
+        <div className="relative mx-auto h-[520px] w-full max-w-[520px]" aria-label="Sample skill passport">
+          <div className="absolute left-[6%] right-[6%] top-0 -rotate-2 rounded-[28px] bg-ink p-7 text-ink-on shadow-[8px_8px_0_#FF5B2E]">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs tracking-wider text-ink-on-muted">SKILL PASSPORT</span>
+              <span className="rounded-full bg-ink-2 px-2.5 py-1 text-xs text-ink-on-muted">Sample</span>
+            </div>
+            <div className="mt-6 font-display text-2xl font-semibold">Aarav Mehta</div>
+            <div className="text-sm text-ink-on-muted">Frontend engineer</div>
+            <div className="mt-6 flex items-end gap-3">
+              <span className="font-display text-7xl font-extrabold leading-none tracking-[-0.045em]">3</span>
+              <span className="pb-2 text-sm text-ink-on-muted">tests passed</span>
+            </div>
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              {[78, 52, 90].map((w, i) => (
+                <div key={i} className="h-2 rounded bg-ink-2">
+                  <div className="h-2 rounded bg-signal" style={{ width: `${w}%` }} />
                 </div>
-                <h3 className="text-xl font-semibold mb-3">{feature.title}</h3>
-                <p className={clsx(
-                  'text-sm leading-relaxed',
-                  darkMode ? 'text-gray-400' : 'text-gray-600'
-                )}>
-                  {feature.description}
-                </p>
-              </motion.div>
-            ))}
+              ))}
+            </div>
+          </div>
+          {sampleStamps.map((s) => (
+            <div
+              key={s.skill}
+              className={`absolute ${s.pos} ${s.tilt} ${s.tone} flex h-[150px] w-[150px] flex-col justify-between rounded-[20px] border-[1.5px] border-ink p-3.5 shadow-hard`}
+            >
+              <span className="font-mono text-[10px]">SAMPLE</span>
+              <div>
+                <div className="font-display text-4xl font-bold leading-none">{s.score}</div>
+                <div className="mt-1 text-sm font-semibold">{s.skill}</div>
+              </div>
+              <div className="border-t-[1.5px] border-dashed border-ink pt-1.5 text-[11px] font-medium">{s.meta}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Skill ticker */}
+      <div className="overflow-hidden bg-ink py-4 text-ink-on" aria-label="Skills you can test">
+        <div className="flex gap-10 whitespace-nowrap px-5 font-display text-lg font-semibold">
+          {ticker.map((t) => (
+            <span key={t} className="flex items-center gap-10">
+              {t} <span className="text-signal" aria-hidden>✳</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* How it works */}
+      <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 sm:px-8">
+        <span className="font-mono text-xs tracking-wider text-ink-muted">HOW IT WORKS</span>
+        <h2 className="mt-3 max-w-2xl font-display text-4xl font-semibold tracking-[-0.025em] sm:text-5xl">
+          From claim to proof in three steps.
+        </h2>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {steps.map((s) => (
+            <article key={s.n} className="flex flex-col gap-4 rounded-3xl border-[1.5px] border-ink bg-white p-6">
+              <span className={`w-fit rounded-full border-[1.5px] border-ink ${s.tone} px-3 py-1 font-mono text-sm`}>{s.n}</span>
+              <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">{s.title}</h3>
+              <p className="leading-relaxed text-ink-muted">{s.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* For recruiters */}
+      <section className="bg-signal-soft">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-2">
+          <div className="flex flex-col gap-4">
+            <span className="font-mono text-xs tracking-wider text-signal-deep">FOR RECRUITERS</span>
+            <h2 className="font-display text-4xl font-semibold tracking-[-0.025em] sm:text-5xl">
+              Hiring? Check a skill in seconds.
+            </h2>
+            <p className="max-w-xl text-lg leading-relaxed text-ink-2">
+              Soon you'll be able to paste a candidate's passport link and see what was tested, the score and whether the
+              credential is still valid. No sign-up needed.
+            </p>
+          </div>
+          <div className="flex flex-col justify-center gap-3 rounded-3xl border-[1.5px] border-ink bg-white p-6">
+            <span className="w-fit rounded-full bg-paper px-3 py-1 text-xs font-semibold">Coming soon</span>
+            <div className="font-display text-xl font-semibold">Public credential check</div>
+            <p className="text-ink-muted">
+              Each passed test will get its own public page with the score, what was tested and its status.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className={clsx(
-        'py-20 border-t',
-        darkMode ? 'border-gray-800' : 'border-gray-200'
-      )}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+      {/* Final call to action */}
+      <section className="bg-ink text-ink-on">
+        <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-5 py-20 sm:px-8 md:flex-row md:items-center md:justify-between">
+          <h2 className="font-display text-4xl font-bold tracking-[-0.03em] sm:text-5xl">
+            Your next resume is a <span className="font-accent font-normal italic text-signal">passport.</span>
+          </h2>
+          <button
+            onClick={() => onNavigate('skills')}
+            className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink-on bg-signal px-6 py-3.5 font-semibold text-ink shadow-[4px_4px_0_#F6F3EC]"
           >
-            <h2 className="text-4xl font-bold mb-6">
-              Ready to Enter the Future?
-            </h2>
-            <p className={clsx(
-              'text-xl mb-8',
-              darkMode ? 'text-gray-400' : 'text-gray-600'
-            )}>
-              Join thousands of users exploring fair AI, building reputation, and shaping 
-              the future of decentralized intelligence.
-            </p>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => onNavigate('characterverse')}
-              className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-12 py-4 rounded-xl font-semibold text-xl transition-all duration-200 shadow-lg"
-            >
-              Get Started Now
-            </motion.button>
-          </motion.div>
+            Start your first test <ArrowRight size={18} aria-hidden />
+          </button>
         </div>
       </section>
+
+      <footer className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-5 py-8 text-sm text-ink-muted sm:px-8">
+        <span>FairPersona · verifiable skills</span>
+        <a href="https://github.com/simply-anhadh/fairpersona" className="hover:text-ink">
+          GitHub
+        </a>
+      </footer>
     </div>
   );
 }

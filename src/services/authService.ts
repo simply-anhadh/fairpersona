@@ -46,7 +46,8 @@ export class AuthService {
 
       await setDoc(doc(db, "users", user.uid), userProfile);
       return userProfile;
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       throw new Error(error.message);
     }
   }
@@ -64,7 +65,8 @@ export class AuthService {
       }
 
       return userDoc.data() as UserProfile;
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       throw new Error(error.message);
     }
   }
@@ -73,7 +75,8 @@ export class AuthService {
   static async signOut(): Promise<void> {
     try {
       await signOut(auth);
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       throw new Error(error.message);
     }
   }
@@ -103,7 +106,8 @@ export class AuthService {
   static async updateUserProfile(userId: string, updates: Partial<UserProfile>): Promise<void> {
     try {
       await updateDoc(doc(db, "users", userId), updates);
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       throw new Error(error.message);
     }
   }
@@ -112,7 +116,8 @@ export class AuthService {
   static async resetPassword(email: string): Promise<void> {
     try {
       await sendPasswordResetEmail(auth, email);
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       throw new Error(error.message);
     }
   }
@@ -126,7 +131,8 @@ export class AuthService {
       } else {
         throw new Error("No user is currently signed in");
       }
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       throw new Error(error.message);
     }
   }

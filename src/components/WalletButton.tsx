@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Wallet, LogOut, Link } from 'lucide-react';
+import { Wallet, LogOut } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { Web3Service } from '../services/web3Service';
 import toast from 'react-hot-toast';
@@ -26,7 +26,8 @@ export function WalletButton() {
       setIsConnected(true);
       
       toast.success('Wallet connected successfully!');
-    } catch (error: any) {
+    } catch (errorRaw) {
+      const error = errorRaw as { message: string; code?: string | number };
       toast.error(error.message);
     } finally {
       setIsConnecting(false);

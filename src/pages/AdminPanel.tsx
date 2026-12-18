@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Users, 
@@ -11,7 +11,6 @@ import {
   Edit,
   Trash2,
   Eye,
-  Download
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { availableSkills } from '../utils/skillsData';
@@ -130,7 +129,7 @@ export function AdminPanel() {
           Popular Skills
         </h3>
         <div className="space-y-3">
-          {systemStats?.popularSkills.map((skill, index) => {
+          {systemStats?.popularSkills.map((skill) => {
             const skillData = availableSkills.find(s => s.id === skill.skillId);
             return (
               <div key={skill.skillId} className="flex items-center justify-between">
@@ -196,7 +195,7 @@ export function AdminPanel() {
                 { id: '1', username: 'john_doe', email: 'john@example.com', certifications: 3, joined: '2024-01-15' },
                 { id: '2', username: 'jane_smith', email: 'jane@example.com', certifications: 5, joined: '2024-01-20' },
                 { id: '3', username: 'bob_wilson', email: 'bob@example.com', certifications: 2, joined: '2024-02-01' },
-              ].map((user, index) => (
+              ].map((user) => (
                 <tr key={user.id} className={clsx(
                   'border-b',
                   darkMode ? 'border-gray-700' : 'border-gray-200'
@@ -374,7 +373,7 @@ export function AdminPanel() {
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={clsx(
                 'flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-200',
                 activeTab === tab.id

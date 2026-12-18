@@ -1,0 +1,27 @@
+{
+  "name": "fairpersona-server",
+  "private": true,
+  "type": "commonjs",
+  "main": "lib/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync-shared": "node scripts/sync-shared.mjs",
+    "build": "npm run sync-shared && tsc -p tsconfig.json",
+    "typecheck": "npm run sync-shared && tsc -p tsconfig.json --noEmit",
+    "start": "node lib/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "firebase-admin": "^13.10.0",
+    "uuid": "^11.1.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "typescript": "~5.6"
+  },
+  "overrides": {
+    "uuid": "$uuid"
+  }
+}

@@ -1,18 +1,71 @@
-rules_version='2'
+rules_version = '2';
 
+// FairPersona Firestore rules.
+// Browsers may create and edit their own profile (users/{uid}), but never
+// scores, credentials, XP or reputation, or anyone could give themselves a
+// credential. Those are written only by Cloud Functions in functions/.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Fields a user may set and edit on their own profile.
+    function editableFields() {
+      return ['username', 'avatar', 'address', 'walletConnected'];
+    }
+
+    function validNewProfile(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id', 'email', 'username', 'avatar', 'address', 'carvId', 'xp',
+          'level', 'roles', 'badges', 'joinedAt', 'totalInteractions',
+          'reputationScore', 'skillCertifications', 'testHistory',
+          'walletConnected'
+        ])
+        && d.id == uid
+        && d.email == request.auth.token.email
+        && d.username is string && d.username.size() >= 3 && d.username.size() <= 40
+        && d.xp == 0
+        && d.level == 1
+        && d.roles == ['User']
+        && d.badges == []
+        && d.totalInteractions == 0
+        && d.reputationScore == 100
+        && d.skillCertifications == []
+        && d.testHistory == [];
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && validNewProfile(uid);
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(editableFields())
+        && (!('username' in request.resource.data)
+            || (request.resource.data.username is string
+                && request.resource.data.username.size() >= 3
+                && request.resource.data.username.size() <= 40));
+      allow delete: if false;
+    }
+
+    // Credentials are written only by the submitTest Cloud Function (the
+    // Admin SDK skips these rules). Anyone with the link can check one.
+    match /credentials/{credentialId} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Test attempts hold the answer key, so no browser may read or write them.
+    // attempts/{id} falls through to the closed rule below.
+
+    // Everything else is closed until it has its own rule.
     match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2025, 9, 26);
+      allow read, write: if false;
     }
   }
 }

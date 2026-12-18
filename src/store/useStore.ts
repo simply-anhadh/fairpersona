@@ -9,7 +9,8 @@ import {
   SkillTest, 
   SkillCertification,
   TestSession,
-  SystemStats
+  SystemStats,
+  AppNotification
 } from '../types';
 
 interface StoreState {
@@ -67,14 +68,14 @@ interface StoreState {
   setTestLoading: (loading: boolean) => void;
 
   // Notifications
-  notifications: any[];
-  addNotification: (notification: any) => void;
+  notifications: AppNotification[];
+  addNotification: (notification: Omit<AppNotification, 'id'>) => void;
   removeNotification: (id: string) => void;
 }
 
 export const useStore = create<StoreState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       // Theme
       darkMode: false,
       toggleDarkMode: () => set((state) => ({ darkMode: !state.darkMode })),

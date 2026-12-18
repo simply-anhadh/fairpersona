@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, TrendingUp, TrendingDown, Minus, Crown } from 'lucide-react';
 import { useStore } from '../store/useStore';
@@ -84,7 +84,7 @@ export function LeaderboardPage() {
             ].map((metric) => (
               <button
                 key={metric.key}
-                onClick={() => setSelectedMetric(metric.key as any)}
+                onClick={() => setSelectedMetric(metric.key as typeof selectedMetric)}
                 className={clsx(
                   'flex items-center space-x-2 px-4 py-2 rounded-lg transition-all duration-200',
                   selectedMetric === metric.key

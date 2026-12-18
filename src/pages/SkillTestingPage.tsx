@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Brain, Clock, Award, Filter, Search, Play, CheckCircle, XCircle } from 'lucide-react';
+import { Brain, Clock, Award,  Search, Play, CheckCircle } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { availableSkills, skillCategories, getDifficultyColor } from '../utils/skillsData';
 import { Skill } from '../types';
 import clsx from 'clsx';
+import { wakeGradingServer } from '../services/gradingService';
 
 interface SkillTestingPageProps {
   onNavigate?: (page: string) => void;
@@ -12,6 +13,11 @@ interface SkillTestingPageProps {
 
 export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
   const { darkMode, userCertifications } = useStore();
+
+  // Wake the free grading server while the person picks a test.
+  useEffect(() => {
+    if (import.meta.env.VITE_GRADING_MODE === 'server') wakeGradingServer();
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
@@ -24,7 +30,7 @@ export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
   });
 
   const isSkillCertified = (skillId: string) => {
-    return userCertifications.some(cert => cert.skillId === skillId && cert.verified);
+    return userCertifications.some(cert => cert.skillId === skillId);
   };
 
   const handleStartTest = (skill: Skill) => {
@@ -64,8 +70,8 @@ export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
             'text-xl max-w-3xl mx-auto',
             darkMode ? 'text-gray-400' : 'text-gray-600'
           )}>
-            Prove your expertise through AI-generated skill tests and earn verified NFT badges. 
-            Only those who pass our rigorous assessments receive certification.
+            Take a timed skill test and save passing results to your passport.
+            Scores are self-checks for now; verified stamps come once grading runs on our server.
           </p>
         </motion.div>
 
@@ -81,7 +87,7 @@ export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
             { label: 'Your Certifications', value: userCertifications.length, icon: '🏆' },
             { label: 'Pass Rate', value: '73%', icon: '📊' },
             { label: 'Avg. Test Time', value: '22 min', icon: '⏱️' },
-          ].map((stat, index) => (
+          ].map((stat) => (
             <div
               key={stat.label}
               className={clsx(
@@ -281,7 +287,7 @@ export function SkillTestingPage({ onNavigate }: SkillTestingPageProps) {
                   {isCertified ? (
                     <>
                       <Award size={16} />
-                      <span>Certified</span>
+                      <span>Passed</span>
                     </>
                   ) : (
                     <>

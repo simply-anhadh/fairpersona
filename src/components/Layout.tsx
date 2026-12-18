@@ -16,7 +16,7 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
   return (
     <div className={clsx(
       'min-h-screen transition-colors duration-300',
-      darkMode ? 'dark bg-gray-900' : 'bg-gray-50'
+      darkMode ? 'dark bg-gray-900' : 'bg-paper'
     )}>
       <Navbar currentPage={currentPage} onNavigate={onNavigate} />
       <motion.main
